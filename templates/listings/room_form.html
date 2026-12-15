@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | Mzumbe Off-Campus{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container narrow">
+    <a href="{% url 'dashboard' %}" class="back-link">&larr; Rudi dashboard</a>
+    <div class="auth-card">
+      <p class="eyebrow">Usimamizi wa chumba</p>
+      <h1>{{ title }}</h1>
+      <p class="muted">Jaza taarifa kwa usahihi ili wanafunzi wapate taarifa sahihi.</p>
+
+      <form method="post" enctype="multipart/form-data" class="stack-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="form-section">
+          <h3>Taarifa za msingi</h3>
+          <label>Kichwa cha tangazo
+            {{ form.title }}
+            {% for e in form.title.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+          </label>
+          <div class="form-grid">
+            <label>Eneo
+              {{ form.location }}
+              {% for e in form.location.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+            <label>Umbali kutoka Mzumbe (hiari)
+              {{ form.distance_from_campus }}
+            </label>
+          </div>
+          <label>Anuani/maelekezo (hiari)
+            {{ form.address }}
+          </label>
+          <div class="form-grid">
+            <label>Aina ya chumba
+              {{ form.room_type }}
+            </label>
+            <label>Hali
+              {{ form.status }}
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Bei na upatikanaji</h3>
+          <div class="form-grid">
+            <label>Bei kwa mwezi (TZS)
+              {{ form.price_per_month }}
+              {% for e in form.price_per_month.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+            <label>Dhamana (TZS, hiari)
+              {{ form.deposit }}
+            </label>
+            <label>Jumla ya vyumba
+              {{ form.total_rooms }}
+              {% for e in form.total_rooms.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+            <label>Vyumba vinavyopatikana sasa
+              {{ form.available_rooms }}
+              {% for e in form.available_rooms.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Huduma</h3>
+          <div class="checks-grid">
+            <label class="check">{{ form.has_electricity }} Umeme</label>
+            <label class="check">{{ form.has_water }} Maji</label>
+            <label class="check">{{ form.has_fan }} Feni</label>
+            <label class="check">{{ form.has_wifi }} WiFi</label>
+            <label class="check">{{ form.has_security }} Ulinzi</label>
+            <label class="check">{{ form.has_private_bathroom }} Bafu/WC binafsi</label>
+            <label class="check">{{ form.furnished }} Furnished</label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Maelezo</h3>
+          <label>Maelezo zaidi
+            {{ form.description }}
+          </label>
+          <label>Masharti (hiari)
+            {{ form.rules }}
+          </label>
+        </div>
+
+        <div class="form-section">
+          <h3>Mawasiliano ya tangazo hili</h3>
+          <div class="form-grid">
+            <label>Simu
+              {{ form.contact_phone }}
+            </label>
+            <label>WhatsApp
+              {{ form.contact_whatsapp }}
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Picha za chumba</h3>
+          <p class="muted small">Unaweza kuchagua picha nyingi kwa pamoja. Picha husaidia wanafunzi kuamini tangazo.</p>
+          <input type="file" name="images" multiple accept="image/*" class="input">
+          {% if is_edit and room.images.all %}
+            <div class="existing-images">
+              <p class="small muted">Picha zilizopo:</p>
+              <div class="thumb-row">
+                {% for img in room.images.all %}
+                  <img src="{{ img.image.url }}" alt="Picha" class="thumb-preview">
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Hifadhi</button>
+          <a href="{% url 'dashboard' %}" class="btn btn-ghost">Ghairi</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

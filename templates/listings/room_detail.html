@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}{{ room.title }} | Mzumbe Off-Campus{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <a href="{% url 'room_list' %}" class="back-link">&larr; Rudi kwenye orodha</a>
+
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="gallery">
+          {% if room.images.all %}
+            <div class="gallery-main">
+              <img id="mainImage" src="{{ room.images.all.0.image.url }}" alt="{{ room.title }}">
+            </div>
+            {% if room.images.all|length > 1 %}
+            <div class="gallery-thumbs">
+              {% for img in room.images.all %}
+                <button class="thumb-btn" onclick="document.getElementById('mainImage').src='{{ img.image.url }}'">
+                  <img src="{{ img.image.url }}" alt="Picha {{ forloop.counter }}">
+                </button>
+              {% endfor %}
+            </div>
+            {% endif %}
+          {% else %}
+            <div class="gallery-main gallery-placeholder">
+              <span class="placeholder-icon large">&#8962;</span>
+              <p>Hakuna picha iliyowekwa</p>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-header">
+            <div>
+              <p class="room-location">{{ room.location }}{% if room.address %} &middot; {{ room.address }}{% endif %}</p>
+              <h1 class="detail-title">{{ room.title }}</h1>
+              <div class="detail-tags">
+                <span class="badge badge-{{ room.status }}">{{ room.get_status_display }}</span>
+                <span class="pill">{{ room.get_room_type_display }}</span>
+                {% if room.distance_from_campus %}<span class="pill pill-muted">Umbali: {{ room.distance_from_campus }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="detail-price">
+              <span class="price-amount">TZS {{ room.price_per_month|floatformat:0 }}</span>
+              <span class="price-period">/ mwezi</span>
+              {% if room.deposit %}<div class="deposit-note">Dhamana: TZS {{ room.deposit|floatformat:0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Huduma zilizopo</h3>
+            <div class="amenities-list">
+              <span class="amenity {% if room.has_electricity %}yes{% else %}no{% endif %}">Umeme</span>
+              <span class="amenity {% if room.has_water %}yes{% else %}no{% endif %}">Maji</span>
+              <span class="amenity {% if room.has_wifi %}yes{% else %}no{% endif %}">WiFi</span>
+              <span class="amenity {% if room.has_fan %}yes{% else %}no{% endif %}">Feni</span>
+              <span class="amenity {% if room.has_security %}yes{% else %}no{% endif %}">Ulinzi</span>
+              <span class="amenity {% if room.has_private_bathroom %}yes{% else %}no{% endif %}">Bafu/WC binafsi</span>
+              <span class="amenity {% if room.furnished %}yes{% else %}no{% endif %}">Furnished</span>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Maelezo</h3>
+            <p class="detail-text">{{ room.description|default:"Hakuna maelezo ya ziada."|linebreaksbr }}</p>
+          </div>
+
+          {% if room.rules %}
+          <div class="detail-section">
+            <h3>Masharti</h3>
+            <p class="detail-text">{{ room.rules|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+
+          <div class="detail-section meta-grid">
+            <div><span class="meta-label">Vyumba vilivyopo</span><span class="meta-value">{{ room.available_rooms }} / {{ room.total_rooms }}</span></div>
+            <div><span class="meta-label">Aina</span><span class="meta-value">{{ room.get_room_type_display }}</span></div>
+            <div><span class="meta-label">Imetangazwa</span><span class="meta-value">{{ room.created_at|date:"d M Y" }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="detail-aside">
+        <div class="contact-card">
+          <h3>Wasiliana na mwenye nyumba</h3>
+          <p class="muted">Piga simu au tuma ujumbe moja kwa moja. Hakuna dalali.</p>
+          <div class="contact-person">
+            <div class="avatar">{{ room.owner.full_name|default:"M"|slice:":1" }}</div>
+            <div>
+              <div class="contact-name">{{ room.owner.full_name }}</div>
+              <div class="muted small">Mwenye nyumba{% if room.owner.is_verified %} &middot; <span class="verified">Amethibitishwa</span>{% endif %}</div>
+            </div>
+          </div>
+          <a class="btn btn-primary btn-block" href="tel:{{ contact_phone }}">Piga simu: {{ contact_phone }}</a>
+          <a class="btn btn-whatsapp btn-block" target="_blank" rel="noopener" href="https://wa.me/{{ contact_whatsapp|cut:' '|cut:'+'|cut:'-' }}">Tuma WhatsApp</a>
+          <p class="small muted center-note">Ukimpigia, mtaje umeona tangazo kwenye Mzumbe Off-Campus Rooms.</p>
+        </div>
+
+        <div class="contact-card">
+          <h3>Au acha ombi hapa</h3>
+          <form method="post" class="stack-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <label>Jina lako
+              {{ form.student_name }}
+              {% for e in form.student_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+            <label>Namba ya simu
+              {{ form.phone }}
+              {% for e in form.phone.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+            <label>Ujumbe (hiari)
+              {{ form.message }}
+            </label>
+            <button type="submit" class="btn btn-outline btn-block">Tuma ombi</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+
+    {% if related %}
+    <div class="related-section">
+      <h2>Vyumba vingine {{ room.location }}</h2>
+      <div class="room-grid">
+        {% for r in related %}
+          {% include 'listings/_room_card.html' with room=r %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

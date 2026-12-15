@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Futa chumba | Mzumbe Off-Campus{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container narrow-auth">
+    <div class="auth-card">
+      <h1>Futa chumba?</h1>
+      <p>Una uhakika unataka kufuta <strong>{{ room.title }}</strong> ({{ room.location }})? Kitendo hiki hakiwezi kurudishwa.</p>
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Ndiyo, futa</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-ghost">Ghairi</a>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

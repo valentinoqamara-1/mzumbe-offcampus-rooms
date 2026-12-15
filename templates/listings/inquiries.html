@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Maombi ya wanafunzi | Mzumbe Off-Campus{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <a href="{% url 'dashboard' %}" class="back-link">&larr; Rudi dashboard</a>
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Inbox</p>
+        <h1>Maombi ya wanafunzi</h1>
+      </div>
+    </div>
+
+    <div class="panel">
+      {% if inquiries %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Mwanafunzi</th>
+              <th>Simu</th>
+              <th>Chumba</th>
+              <th>Ujumbe</th>
+              <th>Tarehe</th>
+              <th>Hali</th>
+              <th>Kitendo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inq in inquiries %}
+            <tr class="{% if not inq.handled %}row-new{% endif %}">
+              <td>{{ inq.student_name }}</td>
+              <td><a href="tel:{{ inq.phone }}">{{ inq.phone }}</a></td>
+              <td><a href="{% url 'room_detail' inq.room.pk %}">{{ inq.room.title }}</a></td>
+              <td class="msg-cell">{{ inq.message|default:"-" }}</td>
+              <td class="muted small">{{ inq.created_at|date:"d M Y H:i" }}</td>
+              <td>
+                {% if inq.handled %}
+                  <span class="pill pill-muted">Imeshughulikiwa</span>
+                {% else %}
+                  <span class="pill pill-new">Mpya</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" style="display:inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="inquiry_id" value="{{ inq.id }}">
+                  {% if inq.handled %}
+                    <button type="submit" name="action" value="unhandled" class="btn btn-small btn-ghost">Rudisha</button>
+                  {% else %}
+                    <button type="submit" name="action" value="handled" class="btn btn-small btn-outline">Weka imeshughulikiwa</button>
+                  {% endif %}
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty-state compact">
+          <p>Bado hakuna maombi yaliyopokelewa.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

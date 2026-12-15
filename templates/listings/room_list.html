@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Tafuta Vyumba | Mzumbe Off-Campus{% endblock %}
+{% block content %}
+<section class="page-hero page-hero-small">
+  <div class="container">
+    <p class="eyebrow">Orodha ya vyumba</p>
+    <h1>Tafuta chumba kinachokufaa</h1>
+    <p class="muted">Chuja kwa eneo, bei, aina ya chumba na huduma unazohitaji.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container listing-layout">
+    <aside class="filters-panel">
+      <form method="get" class="filters-form">
+        <h3>Chuja</h3>
+        <label>Tafuta
+          <input type="text" name="q" value="{{ filters.q }}" class="input" placeholder="Eneo, jina...">
+        </label>
+        <label>Eneo
+          <input type="text" name="location" value="{{ filters.location }}" class="input" list="location-list" placeholder="Mf. Changarawe">
+          <datalist id="location-list">
+            {% for loc in locations %}<option value="{{ loc }}">{% endfor %}
+          </datalist>
+        </label>
+        <label>Aina ya chumba
+          <select name="room_type" class="input">
+            <option value="">Yoyote</option>
+            {% for value,label in room_types %}
+              <option value="{{ value }}" {% if filters.room_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Bei ya juu (TZS / mwezi)
+          <input type="number" name="max_price" value="{{ filters.max_price }}" class="input" min="0" placeholder="Mf. 100000">
+          {% if price_range.min %}<small class="muted">Bei zinaanzia TZS {{ price_range.min|floatformat:0 }}</small>{% endif %}
+        </label>
+        <label>Hali
+          <select name="status" class="input">
+            <option value="">Inapatikana / Imehifadhiwa</option>
+            <option value="available" {% if filters.status == 'available' %}selected{% endif %}>Inapatikana</option>
+            <option value="reserved" {% if filters.status == 'reserved' %}selected{% endif %}>Imehifadhiwa</option>
+            <option value="taken" {% if filters.status == 'taken' %}selected{% endif %}>Imepangishwa</option>
+          </select>
+        </label>
+        <fieldset class="check-group">
+          <legend>Huduma</legend>
+          <label class="check"><input type="checkbox" name="amenities" value="water" {% if 'water' in filters.amenities %}checked{% endif %}> Maji</label>
+          <label class="check"><input type="checkbox" name="amenities" value="electricity" {% if 'electricity' in filters.amenities %}checked{% endif %}> Umeme</label>
+          <label class="check"><input type="checkbox" name="amenities" value="wifi" {% if 'wifi' in filters.amenities %}checked{% endif %}> WiFi</label>
+          <label class="check"><input type="checkbox" name="amenities" value="bathroom" {% if 'bathroom' in filters.amenities %}checked{% endif %}> Bafu binafsi</label>
+          <label class="check"><input type="checkbox" name="amenities" value="security" {% if 'security' in filters.amenities %}checked{% endif %}> Ulinzi</label>
+          <label class="check"><input type="checkbox" name="amenities" value="furnished" {% if 'furnished' in filters.amenities %}checked{% endif %}> Furnished</label>
+        </fieldset>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary btn-block">Tafuta</button>
+          <a href="{% url 'room_list' %}" class="btn btn-ghost btn-block">Futa chujio</a>
+        </div>
+      </form>
+    </aside>
+
+    <div class="listing-results">
+      <div class="results-bar">
+        <span class="muted">{{ page_obj.paginator.count }} chumba/vyumba vimepatikana</span>
+      </div>
+
+      {% if rooms %}
+        <div class="room-grid">
+          {% for room in rooms %}
+            {% include 'listings/_room_card.html' with room=room %}
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="pagination">
+          {% if page_obj.has_previous %}
+            <a class="page-link" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">&larr; Nyuma</a>
+          {% endif %}
+          <span class="page-info">Ukurasa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a class="page-link" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Mbele &rarr;</a>
+          {% endif %}
+        </div>
+        {% endif %}
+      {% else %}
+        <div class="empty-state">
+          <h3>Hakuna chumba kilichopatikana</h3>
+          <p>Jaribu kubadilisha vigezo vya utafutaji au futa chujio.</p>
+          <a href="{% url 'room_list' %}" class="btn btn-outline">Ona vyumba vyote</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

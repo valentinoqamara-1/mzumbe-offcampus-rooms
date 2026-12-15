@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mzumbe Off-Campus Rooms{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="{% url 'home' %}">
+        <span class="brand-mark">M</span>
+        <span class="brand-text">Mzumbe <span class="brand-accent">Off-Campus</span></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menyu">☰</button>
+      <nav class="main-nav" id="mainNav">
+        <a href="{% url 'home' %}" class="nav-link">Nyumbani</a>
+        <a href="{% url 'room_list' %}" class="nav-link">Tafuta Chumba</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+          <form action="{% url 'logout' %}" method="post" class="nav-logout">
+            {% csrf_token %}
+            <button type="submit" class="nav-link btn-link">Toka</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="nav-link">Ingia</a>
+          <a href="{% url 'landlord_register' %}" class="btn btn-small btn-primary">Sajili kama Mwenye Nyumba</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="container messages-wrap">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-brand">Mzumbe Off-Campus Rooms</div>
+        <p class="muted">Jukwaa rahisi linalowaunganisha wanafunzi wa Mzumbe na wenye vyumba vya kupangisha karibu na chuo. Bila dalali, bila kuhangaika.</p>
+      </div>
+      <div>
+        <h4>Viungo</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'room_list' %}">Tafuta chumba</a></li>
+          <li><a href="{% url 'landlord_register' %}">Sajili chumba chako</a></li>
+          <li><a href="/admin/">Admin</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Kwa wenye vyumba</h4>
+        <p class="muted">Una chumba cha kupangisha? Jisajili bure, weka taarifa na picha, wanafunzi wakupate moja kwa moja.</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; {% now "Y" %} Mzumbe Off-Campus Rooms. Imetengenezwa kwa ajili ya wanafunzi wa MU.</span>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('navToggle');
+    const nav = document.getElementById('mainNav');
+    if (toggle) toggle.addEventListener('click', () => nav.classList.toggle('open'));
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

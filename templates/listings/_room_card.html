@@ -1,0 +1,32 @@
+<article class="room-card">
+  <a href="{% url 'room_detail' room.pk %}" class="room-card-media">
+    {% if room.images.all.0 %}
+      <img src="{{ room.images.all.0.image.url }}" alt="{{ room.title }}" loading="lazy">
+    {% else %}
+      <div class="room-placeholder">
+        <span class="placeholder-icon">&#8962;</span>
+        <span>Hakuna picha</span>
+      </div>
+    {% endif %}
+    <span class="badge badge-{{ room.status }}">{{ room.get_status_display }}</span>
+  </a>
+  <div class="room-card-body">
+    <div class="room-card-top">
+      <p class="room-location">{{ room.location }}{% if room.distance_from_campus %} &middot; {{ room.distance_from_campus }}{% endif %}</p>
+      <h3 class="room-title"><a href="{% url 'room_detail' room.pk %}">{{ room.title }}</a></h3>
+    </div>
+    <div class="room-meta">
+      <span class="pill">{{ room.get_room_type_display }}</span>
+      {% if room.has_water %}<span class="pill pill-muted">Maji</span>{% endif %}
+      {% if room.has_electricity %}<span class="pill pill-muted">Umeme</span>{% endif %}
+      {% if room.has_private_bathroom %}<span class="pill pill-muted">Bafu binafsi</span>{% endif %}
+    </div>
+    <div class="room-card-bottom">
+      <div class="room-price">
+        <span class="price-amount">TZS {{ room.price_per_month|floatformat:0 }}</span>
+        <span class="price-period">/ mwezi</span>
+      </div>
+      <a href="{% url 'room_detail' room.pk %}" class="btn btn-small btn-outline">Angalia</a>
+    </div>
+  </div>
+</article>

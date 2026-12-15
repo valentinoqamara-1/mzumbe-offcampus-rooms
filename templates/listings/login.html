@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Ingia | Mzumbe Off-Campus{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container narrow-auth">
+    <div class="auth-card">
+      <p class="eyebrow">Akaunti</p>
+      <h1>Ingia</h1>
+      <p class="muted">Ingia ili kusimamia vyumba vyako na kuona maombi ya wanafunzi.</p>
+      <form method="post" class="stack-form">
+        {% csrf_token %}
+        {% if form.errors %}
+          <div class="alert alert-error">Jina la mtumiaji au nenosiri si sahihi.</div>
+        {% endif %}
+        <label>Jina la mtumiaji
+          <input type="text" name="username" class="input" autofocus required value="{{ form.username.value|default:'' }}">
+        </label>
+        <label>Nenosiri
+          <input type="password" name="password" class="input" required>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Ingia</button>
+      </form>
+      <p class="muted small center-note">Huna akaunti? <a href="{% url 'landlord_register' %}">Jisajili kama mwenye nyumba</a>.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

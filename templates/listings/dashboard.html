@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Mzumbe Off-Campus{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="dash-header">
+      <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>Karibu{% if landlord %}, {{ landlord.full_name|default:user.username }}{% endif %}</h1>
+        <p class="muted">Simamia vyumba vyako na maombi ya wanafunzi.</p>
+      </div>
+      <a href="{% url 'room_create' %}" class="btn btn-primary">+ Ongeza chumba</a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><span class="stat-num">{{ room_count }}</span><span class="stat-label">Vyumba vyote</span></div>
+      <div class="stat-card"><span class="stat-num">{{ available_count }}</span><span class="stat-label">Vinavyopatikana</span></div>
+      <div class="stat-card"><span class="stat-num">{{ inquiry_count }}</span><span class="stat-label">Maombi yote</span></div>
+      <div class="stat-card highlight"><span class="stat-num">{{ new_inquiry_count }}</span><span class="stat-label">Maombi mapya</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Vyumba vyako</h2>
+        <a href="{% url 'room_create' %}" class="link-arrow">Ongeza kipya &rarr;</a>
+      </div>
+      {% if rooms %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Chumba</th>
+              <th>Eneo</th>
+              <th>Bei/mwezi</th>
+              <th>Upatikanaji</th>
+              <th>Hali</th>
+              <th>Vitendo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for room in rooms %}
+            <tr>
+              <td>
+                <div class="table-title">{{ room.title }}</div>
+                <div class="muted small">{{ room.get_room_type_display }}</div>
+              </td>
+              <td>{{ room.location }}</td>
+              <td>TZS {{ room.price_per_month|floatformat:0 }}</td>
+              <td>{{ room.available_rooms }}/{{ room.total_rooms }}</td>
+              <td><span class="badge badge-{{ room.status }}">{{ room.get_status_display }}</span></td>
+              <td class="actions-cell">
+                <a class="btn btn-small btn-ghost" href="{% url 'room_detail' room.pk %}">Ona</a>
+                <a class="btn btn-small btn-outline" href="{% url 'room_edit' room.pk %}">Hariri</a>
+                <a class="btn btn-small btn-danger-ghost" href="{% url 'room_delete' room.pk %}">Futa</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty-state compact">
+          <p>Bado hujaweka chumba chochote.</p>
+          <a href="{% url 'room_create' %}" class="btn btn-primary">Ongeza chumba cha kwanza</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Maombi ya wanafunzi</h2>
+        <a href="{% url 'inquiries_list' %}" class="link-arrow">Ona yote &rarr;</a>
+      </div>
+      <p class="muted">Angalia maombi yaliyotumwa na wanafunzi wanaopenda vyumba vyako.</p>
+      <a href="{% url 'inquiries_list' %}" class="btn btn-outline">Fungua maombi</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

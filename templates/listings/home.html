@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Mzumbe Off-Campus Rooms | Pata chumba kirahisi{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">Kwa wanafunzi wa Mzumbe University</p>
+      <h1>Pata chumba cha <span class="text-accent">off-campus</span> bila kuhangaika.</h1>
+      <p class="hero-lead">Ona vyumba vilivyopo karibu na chuo, bei halisi, na mawasiliano ya moja kwa moja ya mwenye nyumba. Hakuna dalali wa kati.</p>
+      <div class="hero-actions">
+        <a href="{% url 'room_list' %}" class="btn btn-primary">Tafuta chumba</a>
+        <a href="{% url 'landlord_register' %}" class="btn btn-outline">Nina chumba cha kupangisha</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">{{ stats.total_rooms }}</span><span class="stat-label">Vyumba vilivyosajiliwa</span></div>
+        <div class="stat"><span class="stat-num">{{ stats.available_rooms }}</span><span class="stat-label">Vinapatikana sasa</span></div>
+        <div class="stat"><span class="stat-num">{{ stats.locations }}</span><span class="stat-label">Maeneo</span></div>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <form action="{% url 'room_list' %}" method="get" class="search-card">
+        <h3>Tafuta haraka</h3>
+        <label>Unatafuta wapi?
+          <input type="text" name="q" placeholder="Mf. Changarawe, Mzumbe..." class="input">
+        </label>
+        <label>Bei ya juu kwa mwezi (TZS)
+          <input type="number" name="max_price" placeholder="Mf. 80000" class="input" min="0">
+        </label>
+        <label>Aina ya chumba
+          <select name="room_type" class="input">
+            <option value="">Aina yoyote</option>
+            <option value="single">Single</option>
+            <option value="double">Double</option>
+            <option value="self">Self-contained</option>
+            <option value="studio">Studio</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Tafuta sasa</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Vipya</p>
+        <h2>Vyumba vinavyopatikana</h2>
+      </div>
+      <a href="{% url 'room_list' %}" class="link-arrow">Ona vyote &rarr;</a>
+    </div>
+
+    {% if featured %}
+    <div class="room-grid">
+      {% for room in featured %}
+        {% include 'listings/_room_card.html' with room=room %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>Bado hakuna vyumba vilivyowekwa</h3>
+      <p>Kuwa wa kwanza kusajili chumba chako na kuwasaidia wanafunzi wa Mzumbe.</p>
+      <a href="{% url 'landlord_register' %}" class="btn btn-primary">Sajili chumba</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head center">
+      <p class="eyebrow">Jinsi inavyofanya kazi</p>
+      <h2>Rahisi kwa mwanafunzi, rahisi kwa mwenye nyumba</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Tafuta</h3>
+        <p>Chuja vyumba kwa eneo, bei, na huduma unazohitaji karibu na Mzumbe.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Linganisha</h3>
+        <p>Angalia picha, maelezo, masharti na bei kabla ya kuwasiliana.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Wasiliana moja kwa moja</h3>
+        <p>Piga simu au tuma WhatsApp kwa mwenye nyumba bila dalali wa kati.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container cta-banner">
+    <div>
+      <h2>Una vyumba vya kupangisha karibu na Mzumbe?</h2>
+      <p>Jisajili bure, weka taarifa kamili za vyumba vyako, na wanafunzi wakupate kirahisi.</p>
+    </div>
+    <a href="{% url 'landlord_register' %}" class="btn btn-primary">Anza kusajili</a>
+  </div>
+</section>
+{% endblock %}

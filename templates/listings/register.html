@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Jisajili kama Mwenye Nyumba | Mzumbe Off-Campus{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container auth-layout">
+    <div class="auth-aside">
+      <p class="eyebrow">Kwa wenye vyumba</p>
+      <h1>Sajili vyumba vyako, wanafunzi wakupate.</h1>
+      <p class="muted">Jaza taarifa zako mara moja. Baada ya usajili utaweza kuongeza vyumba, bei, picha na mawasiliano. Ni bure.</p>
+      <ul class="checklist">
+        <li>Weka taarifa kamili za chumba na bei</li>
+        <li>Onyesha huduma zilizopo (maji, umeme, WiFi...)</li>
+        <li>Pokea maombi ya wanafunzi moja kwa moja</li>
+        <li>Sasisha upatikanaji wa chumba wakati wowote</li>
+      </ul>
+      <p class="muted small">Tayari una akaunti? <a href="{% url 'login' %}">Ingia hapa</a>.</p>
+    </div>
+    <div class="auth-card">
+      <h2>Usajili wa mwenye nyumba</h2>
+      <form method="post" class="stack-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="form-grid">
+          <label>Jina kamili
+            {{ form.full_name }}
+            {% for e in form.full_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+          </label>
+          <label>Jina la mtumiaji (kwa kuingia)
+            {{ form.username }}
+            {% for e in form.username.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+          </label>
+          <label>Namba ya simu
+            {{ form.phone }}
+            {% for e in form.phone.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+          </label>
+          <label>WhatsApp (hiari)
+            {{ form.whatsapp }}
+          </label>
+          <label>Email (hiari)
+            {{ form.email }}
+          </label>
+          <label>Namba ya kitambulisho (hiari)
+            {{ form.id_number }}
+          </label>
+        </div>
+        <label>Eneo/anuwani (hiari)
+          {{ form.area }}
+        </label>
+        <label>Maelezo ya ziada (hiari)
+          {{ form.notes }}
+        </label>
+        <div class="form-grid">
+          <label>Nenosiri
+            {{ form.password1 }}
+            {% for e in form.password1.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+          </label>
+          <label>Rudia nenosiri
+            {{ form.password2 }}
+            {% for e in form.password2.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Jisajili</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
