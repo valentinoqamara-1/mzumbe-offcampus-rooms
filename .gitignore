@@ -9,3 +9,6 @@ media/
 staticfiles/
 .DS_Store
 *.log
+.venv/
+__pycache__/
+*.sqlite3
