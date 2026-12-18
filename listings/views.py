@@ -1,9 +1,14 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib import messages
 from django.db.models import Q, Min, Max
 from django.core.paginator import Paginator
+from django.core.exceptions import PermissionDenied
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
 from .models import Room, LandlordProfile, BookingInquiry
 from .forms import LandlordRegistrationForm, RoomForm, BookingInquiryForm
 
@@ -15,6 +20,32 @@ def _get_landlord(user):
         return user.landlord_profile
     except LandlordProfile.DoesNotExist:
         return None
+
+
+def landlord_required(view_func):
+    @login_required
+    def _wrapped(request, *args, **kwargs):
+        if request.user.is_staff or request.user.is_superuser:
+            return view_func(request, *args, **kwargs)
+        if not _get_landlord(request.user):
+            messages.error(request, 'Huna ruhusa ya kufikia ukurasa huu. Tafadhali ingia kama mwenye nyumba.')
+            return redirect('login')
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
+class SecureLoginView(LoginView):
+    template_name = 'listings/login.html'
+    redirect_authenticated_user = True
+
+    @method_decorator(never_cache)
+    def dispatch(self, *args, **kwargs):
+        return super().dispatch(*args, **kwargs)
+
+
+class SecureLogoutView(LogoutView):
+    http_method_names = ['post']
+
 
 
 def home(request):
@@ -124,12 +155,10 @@ def landlord_register(request):
     return render(request, 'listings/register.html', {'form': form})
 
 
-@login_required
+@landlord_required
+@never_cache
 def dashboard(request):
     landlord = _get_landlord(request.user)
-    if not landlord and not request.user.is_staff:
-        messages.info(request, 'Tafadhali jisajili kama mwenye nyumba kwanza.')
-        return redirect('landlord_register')
     rooms = Room.objects.filter(owner=landlord) if landlord else Room.objects.all()
     inquiries = BookingInquiry.objects.filter(room__owner=landlord) if landlord else BookingInquiry.objects.all()
     context = {
@@ -143,21 +172,19 @@ def dashboard(request):
     return render(request, 'listings/dashboard.html', context)
 
 
-@login_required
+@landlord_required
+@never_cache
 def room_create(request):
     landlord = _get_landlord(request.user)
-    if not landlord and not request.user.is_staff:
-        return redirect('landlord_register')
+    if request.user.is_staff and not landlord:
+        messages.error(request, 'Akaunti ya admin haina profile ya mwenye nyumba. Tumia admin panel au tengeneza profile.')
+        return redirect('dashboard')
+
     if request.method == 'POST':
         form = RoomForm(request.POST, request.FILES)
         if form.is_valid():
             room = form.save(commit=False)
-            if landlord:
-                room.owner = landlord
-            else:
-                # staff without landlord profile: attach to first or block
-                messages.error(request, 'Akaunti hii haina profile ya mwenye nyumba.')
-                return redirect('dashboard')
+            room.owner = landlord
             # default contacts from profile
             if not room.contact_phone:
                 room.contact_phone = landlord.phone
@@ -170,14 +197,13 @@ def room_create(request):
             messages.success(request, 'Chumba kimehifadhiwa kikafanikiwa.')
             return redirect('dashboard')
     else:
-        initial = {}
-        if landlord:
-            initial = {'contact_phone': landlord.phone, 'contact_whatsapp': landlord.whatsapp or landlord.phone}
+        initial = {'contact_phone': landlord.phone, 'contact_whatsapp': landlord.whatsapp or landlord.phone}
         form = RoomForm(initial=initial)
     return render(request, 'listings/room_form.html', {'form': form, 'title': 'Ongeza chumba', 'is_edit': False})
 
 
-@login_required
+@landlord_required
+@never_cache
 def room_edit(request, pk):
     landlord = _get_landlord(request.user)
     qs = Room.objects.all() if request.user.is_staff else Room.objects.filter(owner=landlord)
@@ -195,7 +221,8 @@ def room_edit(request, pk):
     return render(request, 'listings/room_form.html', {'form': form, 'title': 'Hariri chumba', 'room': room, 'is_edit': True})
 
 
-@login_required
+@landlord_required
+@never_cache
 def room_delete(request, pk):
     landlord = _get_landlord(request.user)
     qs = Room.objects.all() if request.user.is_staff else Room.objects.filter(owner=landlord)
@@ -207,7 +234,8 @@ def room_delete(request, pk):
     return render(request, 'listings/room_confirm_delete.html', {'room': room})
 
 
-@login_required
+@landlord_required
+@never_cache
 def inquiries_list(request):
     landlord = _get_landlord(request.user)
     inquiries = BookingInquiry.objects.filter(room__owner=landlord) if landlord else BookingInquiry.objects.all()
