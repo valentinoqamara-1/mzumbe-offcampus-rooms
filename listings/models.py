@@ -67,6 +67,12 @@ class Room(models.Model):
         verbose_name = 'Chumba'
         verbose_name_plural = 'Vyumba'
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['is_approved', 'status', '-created_at'], name='room_public_list_idx'),
+            models.Index(fields=['location'], name='room_location_idx'),
+            models.Index(fields=['price_per_month'], name='room_price_idx'),
+            models.Index(fields=['room_type'], name='room_type_idx'),
+        ]
 
     def __str__(self):
         return f"{self.title} - {self.location}"

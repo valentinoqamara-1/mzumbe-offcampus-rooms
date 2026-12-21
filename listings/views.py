@@ -49,7 +49,12 @@ class SecureLogoutView(LogoutView):
 
 
 def home(request):
-    featured = Room.objects.filter(is_approved=True, status='available').order_by('-created_at')[:6]
+    featured = (
+        Room.objects.filter(is_approved=True, status='available')
+        .select_related('owner')
+        .prefetch_related('images')
+        .order_by('-created_at')[:6]
+    )
     stats = {
         'total_rooms': Room.objects.filter(is_approved=True).count(),
         'available_rooms': Room.objects.filter(is_approved=True, status='available').count(),
@@ -59,7 +64,7 @@ def home(request):
 
 
 def room_list(request):
-    qs = Room.objects.filter(is_approved=True)
+    qs = Room.objects.filter(is_approved=True).select_related('owner').prefetch_related('images')
     q = request.GET.get('q', '').strip()
     location = request.GET.get('location', '').strip()
     room_type = request.GET.get('room_type', '').strip()
@@ -128,7 +133,12 @@ def room_detail(request, pk):
             return redirect('room_detail', pk=room.pk)
     else:
         form = BookingInquiryForm()
-    related = Room.objects.filter(is_approved=True, location__icontains=room.location).exclude(pk=room.pk)[:3]
+    related = (
+        Room.objects.filter(is_approved=True, location__icontains=room.location)
+        .exclude(pk=room.pk)
+        .select_related('owner')
+        .prefetch_related('images')[:3]
+    )
     contact_phone = room.contact_phone or room.owner.phone
     contact_whatsapp = room.contact_whatsapp or room.owner.whatsapp or contact_phone
     return render(request, 'listings/room_detail.html', {
