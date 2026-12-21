@@ -5,61 +5,82 @@
   <div class="container auth-layout">
     <div class="auth-aside">
       <p class="eyebrow">Kwa wenye vyumba</p>
-      <h1>Sajili vyumba vyako, wanafunzi wakupate.</h1>
-      <p class="muted">Jaza taarifa zako mara moja. Baada ya usajili utaweza kuongeza vyumba, bei, picha na mawasiliano. Ni bure.</p>
+      <h1>Sajili akaunti yako ya mwenye nyumba.</h1>
+      <p class="muted">Hatua hii ni ya <strong>akaunti yako</strong> tu (si taarifa za chumba). Ukimaliza, utaingia kwenye dashboard na ndipo utaongeza chumba, bei, picha na huduma.</p>
       <ul class="checklist">
-        <li>Weka taarifa kamili za chumba na bei</li>
-        <li>Onyesha huduma zilizopo (maji, umeme, WiFi...)</li>
-        <li>Pokea maombi ya wanafunzi moja kwa moja</li>
-        <li>Sasisha upatikanaji wa chumba wakati wowote</li>
+        <li><strong>Hatua ya 1:</strong> Jisajili akaunti yako (jina, simu, nenosiri)</li>
+        <li><strong>Hatua ya 2:</strong> Ingia dashboard</li>
+        <li><strong>Hatua ya 3:</strong> Bonyeza "Ongeza chumba" uweke bei, eneo na picha</li>
       </ul>
+      <div class="alert alert-info small">Unataka kuongeza chumba tu? Jisajili hapa kwanza, au ingia kama tayari una akaunti.</div>
       <p class="muted small">Tayari una akaunti? <a href="{% url 'login' %}">Ingia hapa</a>.</p>
     </div>
     <div class="auth-card">
-      <h2>Usajili wa mwenye nyumba</h2>
+      <p class="eyebrow">Hatua ya 1 kati ya 2</p>
+      <h2>Fungua akaunti ya mwenye nyumba</h2>
+      <p class="muted small">Jaza taarifa za mawasiliano yako. Baada ya hii utaweza kuweka taarifa za chumba.</p>
       <form method="post" class="stack-form">
         {% csrf_token %}
         {{ form.non_field_errors }}
-        <div class="form-grid">
-          <label>Jina kamili
-            {{ form.full_name }}
-            {% for e in form.full_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
-          </label>
-          <label>Jina la mtumiaji (kwa kuingia)
-            {{ form.username }}
-            {% for e in form.username.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
-          </label>
-          <label>Namba ya simu
-            {{ form.phone }}
-            {% for e in form.phone.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
-          </label>
-          <label>WhatsApp (hiari)
-            {{ form.whatsapp }}
-          </label>
-          <label>Email (hiari)
-            {{ form.email }}
-          </label>
-          <label>Namba ya kitambulisho (hiari)
-            {{ form.id_number }}
-          </label>
+
+        <div class="form-section">
+          <h3>Taarifa zako (mwenye nyumba)</h3>
+          <div class="form-grid">
+            <label>Jina kamili
+              {{ form.full_name }}
+              {% for e in form.full_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+            <label>Namba ya simu
+              {{ form.phone }}
+              {% for e in form.phone.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+            <label>WhatsApp (hiari)
+              {{ form.whatsapp }}
+            </label>
+            <label>Email (hiari)
+              {{ form.email }}
+            </label>
+          </div>
         </div>
-        <label>Eneo/anuwani (hiari)
-          {{ form.area }}
-        </label>
-        <label>Maelezo ya ziada (hiari)
-          {{ form.notes }}
-        </label>
-        <div class="form-grid">
-          <label>Nenosiri
-            {{ form.password1 }}
-            {% for e in form.password1.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
-          </label>
-          <label>Rudia nenosiri
-            {{ form.password2 }}
-            {% for e in form.password2.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
-          </label>
+
+        <div class="form-section">
+          <h3>Taarifa za kuingia (login)</h3>
+          <div class="form-grid">
+            <label>Jina la mtumiaji (kwa kuingia)
+              {{ form.username }}
+              {% for e in form.username.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+            <label>&nbsp;</label>
+            <label>Nenosiri
+              {{ form.password1 }}
+              {% for e in form.password1.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+            <label>Rudia nenosiri
+              {{ form.password2 }}
+              {% for e in form.password2.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+            </label>
+          </div>
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Jisajili</button>
+
+        <details class="form-section optional-section">
+          <summary>Taarifa za ziada (si lazima)</summary>
+          <div class="optional-body">
+            <div class="form-grid">
+              <label>Namba ya kitambulisho (hiari)
+                {{ form.id_number }}
+              </label>
+              <label>Eneo/anuwani (hiari)
+                {{ form.area }}
+              </label>
+            </div>
+            <label>Maelezo ya ziada (hiari)
+              {{ form.notes }}
+            </label>
+          </div>
+        </details>
+
+        <p class="muted small">Baada ya kubonyeza "Fungua akaunti", utaelekezwa kwenye dashboard kuweka taarifa za chumba chako.</p>
+        <button type="submit" class="btn btn-primary btn-block">Fungua akaunti na uendelee</button>
       </form>
     </div>
   </div>

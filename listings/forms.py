@@ -4,7 +4,7 @@ from .models import Room, LandlordProfile, BookingInquiry
 
 
 class LandlordRegistrationForm(forms.ModelForm):
-    username = forms.CharField(label='Jina la mtumiaji', max_length=150)
+    username = forms.CharField(label='Jina la mtumiaji', max_length=150, help_text='Tumia jina rahisi utakumbuka (mf. baba_anna).')
     password1 = forms.CharField(label='Nenosiri', widget=forms.PasswordInput)
     password2 = forms.CharField(label='Rudia nenosiri', widget=forms.PasswordInput)
 
@@ -12,7 +12,14 @@ class LandlordRegistrationForm(forms.ModelForm):
         model = LandlordProfile
         fields = ['full_name', 'phone', 'whatsapp', 'email', 'id_number', 'area', 'notes']
         widgets = {
-            'notes': forms.Textarea(attrs={'rows': 3}),
+            'full_name': forms.TextInput(attrs={'placeholder': 'Mf. Juma Hassan'}),
+            'phone': forms.TextInput(attrs={'placeholder': 'Mf. 07XXXXXXXX'}),
+            'whatsapp': forms.TextInput(attrs={'placeholder': 'Mf. 07XXXXXXXX (ikiwa tofauti)'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'Mf. jina@email.com'}),
+            'id_number': forms.TextInput(attrs={'placeholder': 'NIDA / kitambulisho kingine'}),
+            'area': forms.TextInput(attrs={'placeholder': 'Mf. Mzumbe / Changarawe'}),
+            'notes': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Maelezo mafupi (si lazima)'}),
+            'username': forms.TextInput(attrs={'placeholder': 'Mf. juma_mzumbe'}),
         }
 
     def clean_username(self):
