@@ -62,6 +62,10 @@ class RoomForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'rows': 4}),
             'rules': forms.Textarea(attrs={'rows': 3}),
             'address': forms.TextInput(attrs={'placeholder': 'Mf. Karibu na soko la Mzumbe'}),
+            'location': forms.TextInput(attrs={
+                'list': 'location-list',
+                'placeholder': 'Chagua au andika eneo (mf. Changarawe)',
+            }),
         }
 
     def clean(self):

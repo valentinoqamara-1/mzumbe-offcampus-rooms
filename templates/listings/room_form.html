@@ -22,6 +22,9 @@
           <div class="form-grid">
             <label>Eneo
               {{ form.location }}
+              <datalist id="location-list">
+                {% for loc in location_names %}<option value="{{ loc }}">{% endfor %}
+              </datalist>
               {% for e in form.location.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
             </label>
             <label>Umbali kutoka Mzumbe (hiari)
@@ -99,8 +102,14 @@
 
         <div class="form-section">
           <h3>Picha za chumba</h3>
-          <p class="muted small">Unaweza kuchagua picha nyingi kwa pamoja. Picha husaidia wanafunzi kuamini tangazo.</p>
-          <input type="file" name="images" multiple accept="image/*" class="input">
+          <p class="muted small">Una njia mbili: <strong>piga picha kwa kamera</strong>, au <strong>chagua picha zilizopo kwenye simu/kompyuta</strong>. Unaweza kuzichanganya zote mbili.</p>
+          <label>Piga picha moja (kamera)
+            <input type="file" name="camera_images" accept="image/*" capture="environment" class="input">
+          </label>
+          <label>Chagua picha kutoka kwenye faili (unaweza kuchagua nyingi kwa pamoja)
+            <input type="file" name="images" multiple accept="image/*" class="input">
+          </label>
+          <p class="muted small">Kwenye simu, bonyeza sehemu ya kamera ili kupiga picha moja kwa moja; kwenye kompyuta itafungua kichaguzi cha faili. Picha husaidia wanafunzi kuamini tangazo.</p>
           {% if is_edit and room.images.all %}
             <div class="existing-images">
               <p class="small muted">Picha zilizopo:</p>

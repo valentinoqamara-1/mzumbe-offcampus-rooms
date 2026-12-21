@@ -14,16 +14,18 @@
     <aside class="filters-panel">
       <form method="get" class="filters-form">
         <h3>Chuja</h3>
-        <label>Tafuta
-          <input type="text" name="q" value="{{ filters.q }}" class="input" placeholder="Eneo, jina...">
+        <p class="muted small">Vigezo vyote ni hiari. Andika jina la chumba au chagua eneo; acha zingine wazi.</p>
+        <label>Tafuta chumba
+          <input type="text" name="q" value="{{ filters.q }}" class="input" placeholder="Mf. chumba karibu na chuo...">
         </label>
         <label>Eneo
-          <input type="text" name="location" value="{{ filters.location }}" class="input" list="location-list" placeholder="Mf. Changarawe">
-          <datalist id="location-list">
-            {% for loc in locations %}<option value="{{ loc }}">{% endfor %}
-          </datalist>
+          <select name="location" class="input">
+            {% for value, label in location_choices %}
+              <option value="{{ value }}" {% if filters.location == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
         </label>
-        <label>Aina ya chumba
+        <label>Aina ya chumba (hiari)
           <select name="room_type" class="input">
             <option value="">Yoyote</option>
             {% for value,label in room_types %}
@@ -31,8 +33,8 @@
             {% endfor %}
           </select>
         </label>
-        <label>Bei ya juu (TZS / mwezi)
-          <input type="number" name="max_price" value="{{ filters.max_price }}" class="input" min="0" placeholder="Mf. 100000">
+        <label>Bei ya juu (TZS / mwezi) &mdash; hiari
+          <input type="number" name="max_price" value="{{ filters.max_price }}" class="input" min="0" placeholder="Acha wazi kama huna kikomo">
           {% if price_range.min %}<small class="muted">Bei zinaanzia TZS {{ price_range.min|floatformat:0 }}</small>{% endif %}
         </label>
         <label>Hali
@@ -44,7 +46,8 @@
           </select>
         </label>
         <fieldset class="check-group">
-          <legend>Huduma</legend>
+          <legend>Huduma (hiari)</legend>
+          <p class="muted small">Chagua hata huduma moja tu — chumba kinachokidhi angalau moja kitaonyeshwa.</p>
           <label class="check"><input type="checkbox" name="amenities" value="water" {% if 'water' in filters.amenities %}checked{% endif %}> Maji</label>
           <label class="check"><input type="checkbox" name="amenities" value="electricity" {% if 'electricity' in filters.amenities %}checked{% endif %}> Umeme</label>
           <label class="check"><input type="checkbox" name="amenities" value="wifi" {% if 'wifi' in filters.amenities %}checked{% endif %}> WiFi</label>

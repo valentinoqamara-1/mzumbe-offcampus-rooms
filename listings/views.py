@@ -10,6 +10,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from .models import Room, LandlordProfile, BookingInquiry
+from .constants import LOCATION_CHOICES, LOCATION_NAMES
 from .forms import LandlordRegistrationForm, RoomForm, BookingInquiryForm
 
 
@@ -60,7 +61,12 @@ def home(request):
         'available_rooms': Room.objects.filter(is_approved=True, status='available').count(),
         'locations': Room.objects.filter(is_approved=True).values('location').distinct().count(),
     }
-    return render(request, 'listings/home.html', {'featured': featured, 'stats': stats})
+    return render(request, 'listings/home.html', {
+        'featured': featured,
+        'stats': stats,
+        'location_choices': LOCATION_CHOICES,
+        'location_names': LOCATION_NAMES,
+    })
 
 
 def room_list(request):
@@ -95,22 +101,27 @@ def room_list(request):
         'bathroom': 'has_private_bathroom',
         'furnished': 'furnished',
     }
+    # Huduma chache zilizochaguliwa bado zinakubaliwa: chumba kinakidhi
+    # angalau moja ya huduma zilizotajwa (OR, sio lazima zote).
+    amenity_q = Q()
     for a in amenities:
         field = amenity_map.get(a)
         if field:
-            qs = qs.filter(**{field: True})
+            amenity_q |= Q(**{field: True})
+    if amenity_q:
+        qs = qs.filter(amenity_q)
 
     qs = qs.order_by('-status', 'price_per_month', '-created_at')
     paginator = Paginator(qs, 9)
     page_obj = paginator.get_page(request.GET.get('page'))
 
-    locations = Room.objects.filter(is_approved=True).values_list('location', flat=True).distinct().order_by('location')
     price_range = Room.objects.filter(is_approved=True).aggregate(min=Min('price_per_month'), max=Max('price_per_month'))
 
     context = {
         'page_obj': page_obj,
         'rooms': page_obj.object_list,
-        'locations': locations,
+        'locations': LOCATION_NAMES,
+        'location_choices': LOCATION_CHOICES,
         'price_range': price_range,
         'filters': {
             'q': q, 'location': location, 'room_type': room_type,
@@ -201,15 +212,18 @@ def room_create(request):
             if not room.contact_whatsapp:
                 room.contact_whatsapp = landlord.whatsapp or landlord.phone
             room.save()
-            # handle multiple images
-            for f in request.FILES.getlist('images'):
-                room.images.create(image=f)
+            # handle multiple images (gallery/file + camera capture)
+            for key in ('images', 'camera_images'):
+                for f in request.FILES.getlist(key):
+                    room.images.create(image=f)
             messages.success(request, 'Chumba kimehifadhiwa kikafanikiwa.')
             return redirect('dashboard')
     else:
         initial = {'contact_phone': landlord.phone, 'contact_whatsapp': landlord.whatsapp or landlord.phone}
         form = RoomForm(initial=initial)
-    return render(request, 'listings/room_form.html', {'form': form, 'title': 'Ongeza chumba', 'is_edit': False})
+    return render(request, 'listings/room_form.html', {
+        'form': form, 'title': 'Ongeza chumba', 'is_edit': False, 'location_names': LOCATION_NAMES,
+    })
 
 
 @landlord_required
@@ -228,7 +242,10 @@ def room_edit(request, pk):
             return redirect('dashboard')
     else:
         form = RoomForm(instance=room)
-    return render(request, 'listings/room_form.html', {'form': form, 'title': 'Hariri chumba', 'room': room, 'is_edit': True})
+    return render(request, 'listings/room_form.html', {
+        'form': form, 'title': 'Hariri chumba', 'room': room,
+        'is_edit': True, 'location_names': LOCATION_NAMES,
+    })
 
 
 @landlord_required

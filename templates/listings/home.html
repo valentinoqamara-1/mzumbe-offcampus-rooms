@@ -20,13 +20,20 @@
     <div class="hero-panel">
       <form action="{% url 'room_list' %}" method="get" class="search-card">
         <h3>Tafuta haraka</h3>
-        <label>Unatafuta wapi?
-          <input type="text" name="q" placeholder="Mf. Changarawe, Mzumbe..." class="input">
+        <label>Tafuta chumba
+          <input type="text" name="q" placeholder="Mf. chumba karibu na chuo..." class="input">
         </label>
-        <label>Bei ya juu kwa mwezi (TZS)
-          <input type="number" name="max_price" placeholder="Mf. 80000" class="input" min="0">
+        <label>Eneo (hiari)
+          <select name="location" class="input">
+            {% for value, label in location_choices %}
+              <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
         </label>
-        <label>Aina ya chumba
+        <label>Bei ya juu kwa mwezi (TZS) &mdash; hiari
+          <input type="number" name="max_price" placeholder="Acha wazi kama huna kikomo" class="input" min="0">
+        </label>
+        <label>Aina ya chumba (hiari)
           <select name="room_type" class="input">
             <option value="">Aina yoyote</option>
             <option value="single">Single</option>
@@ -35,6 +42,7 @@
             <option value="studio">Studio</option>
           </select>
         </label>
+        <p class="muted small">Vigezo vyote ni hiari. Acha wazi ili uone vyumba vyote.</p>
         <button type="submit" class="btn btn-primary btn-block">Tafuta sasa</button>
       </form>
     </div>
